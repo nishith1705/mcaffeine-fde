@@ -5,6 +5,7 @@ const PurchaseOrder = require("../models/PurchaseOrder");
 const createPO = async (req, res) => {
     try {
         const {
+            poNumber: suppliedPONumber,
             poDate,
             vendor,
             lineItems
@@ -55,8 +56,17 @@ const createPO = async (req, res) => {
 
         totalAmount = Math.round(totalAmount * 100) / 100;
 
-        // Generate a unique PO number
-        const poNumber = `PO-${Date.now()}`;
+        // Use supplied PO number or generate one automatically
+        const poNumber = suppliedPONumber?.trim() || `PO-${Date.now()}`;
+
+        // Check for duplicate PO numbers
+        const existingPO = await PurchaseOrder.findOne({ poNumber });
+
+        if (existingPO) {
+            return res.status(409).json({
+            message: `Duplicate PO number: ${poNumber}. This purchase order already exists.`
+            });
+        }
 
         // Create the purchase order
         const purchaseOrder = await PurchaseOrder.create({

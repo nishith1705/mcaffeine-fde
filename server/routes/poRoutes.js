@@ -1,3 +1,18 @@
+const multer = require("multer");
+const { extractPDF } = require("../controllers/pdfController");
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype !== "application/pdf") {
+            return cb(new Error("Only PDF files are allowed"));
+        }
+        cb(null, true);
+    }
+});
 
 const express = require("express");
 const router = express.Router();
@@ -30,6 +45,14 @@ router.get(
     protect,
     authorizeRoles("APPROVER"),
     getPendingOrders
+);
+
+router.post(
+    "/extract-pdf",
+    protect,
+    authorizeRoles("CREATOR"),
+    upload.single("pdf"),
+    extractPDF
 );
 
 // Creator: Edit an existing PO

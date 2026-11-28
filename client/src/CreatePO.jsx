@@ -36,6 +36,16 @@ const [lineItems, setLineItems] = useState(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // PDF extraction state
+const [poNumber, setPoNumber] = useState(existingPO?.poNumber || "");
+const [pdfFile, setPdfFile] = useState(null);
+const [extracting, setExtracting] = useState(false);
+const [extractionMethod, setExtractionMethod] = useState("");
+const [pdfWarnings, setPdfWarnings] = useState([]);
+const [pdfValidation, setPdfValidation] = useState(null);
+const [pdfFileName, setPdfFileName] = useState("");
+const [manualEntry, setManualEntry] = useState(false);
+
   // Add a new line item
   const addLineItem = () => {
     setLineItems([
@@ -81,6 +91,108 @@ const [lineItems, setLineItems] = useState(
     }).format(amount);
   };
 
+const handlePDFExtract = async () => {
+  if (!pdfFile) {
+    setError("Please select a PDF file first.");
+    return;
+  }
+
+  if (pdfFile.size > 5 * 1024 * 1024) {
+    setError("PDF size must not exceed 5 MB.");
+    return;
+  }
+
+  if (pdfFile.type !== "application/pdf") {
+    setError("Only PDF files are allowed.");
+    return;
+  }
+
+  try {
+    setExtracting(true);
+    setError("");
+    setPdfWarnings([]);
+    setPdfValidation(null);
+
+    const token = localStorage.getItem("token");
+    const formData = new FormData();
+
+    formData.append("pdf", pdfFile);
+
+    const response = await fetch(
+      "http://localhost:5000/api/pos/extract-pdf",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "PDF extraction failed.");
+    }
+
+    setPdfFileName(pdfFile.name);
+    setExtractionMethod(data.extractionMethod || "MANUAL");
+    setPdfWarnings(data.warnings || []);
+    setPdfValidation(data.validation || null);
+
+    // Garbled or unreadable PDF: keep the form available for manual entry.
+    if (!data.readable || !data.extractedData) {
+      setManualEntry(true);
+      setPdfWarnings(
+        data.warnings || ["PDF could not be read. Enter details manually."]
+      );
+      return;
+    }
+
+    const extracted = data.extractedData;
+
+    setManualEntry(false);
+    setPoNumber(extracted.poNumber || "");
+
+    // Convert ISO date into the local date expected by input[type=date].
+    if (extracted.poDate) {
+      const date = new Date(extracted.poDate);
+
+      const localDate = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      setPoDate(localDate);
+    }
+
+    setVendorName(extracted.vendor?.name || "");
+    setVendorDetails(extracted.vendor?.details || "");
+
+    setLineItems(
+      extracted.lineItems?.length
+        ? extracted.lineItems.map((item) => ({
+            sku: item.sku || "",
+            description: item.description || "",
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+          }))
+        : [{
+            sku: "",
+            description: "",
+            quantity: 1,
+            unitPrice: 0,
+          }]
+    );
+
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setExtracting(false);
+  }
+};
+
   // Create PO, optionally followed by submission
   
 const handleCreatePO = async (shouldSubmit) => {
@@ -117,6 +229,7 @@ const handleCreatePO = async (shouldSubmit) => {
     const token = localStorage.getItem("token");
 
     const poPayload = {
+      poNumber: poNumber.trim(),
       poDate,
       vendor: {
         name: vendorName.trim(),
@@ -216,12 +329,91 @@ const handleCreatePO = async (shouldSubmit) => {
           <p className="create-po-eyebrow">CREATOR WORKSPACE</p>
           <h1>{existingPO ? "Edit Purchase Order" : "Create Purchase Order"}</h1>
 
-<p>
-  {existingPO
-    ? "Update the vendor information and line items."
-    : "Enter vendor information and add the items required."}
-</p>
+        <p>
+            {existingPO
+                ? "Update the vendor information and line items."
+                : "Enter vendor information and add the items required."}
+        </p>
         </div>
+
+        {/* PDF Upload and Extraction */}
+{!existingPO && (
+  <section className="po-form-section pdf-upload-section">
+    <h2>Upload Purchase Order PDF</h2>
+
+    <p className="pdf-upload-description">
+      Upload a digital PO PDF to automatically extract its details.
+      You can review and edit the extracted information before saving.
+    </p>
+
+    <div className="pdf-upload-controls">
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={(e) => {
+          setPdfFile(e.target.files?.[0] || null);
+          setPdfWarnings([]);
+          setPdfValidation(null);
+          setExtractionMethod("");
+          setManualEntry(false);
+        }}
+      />
+
+      <button
+        type="button"
+        className="extract-pdf-btn"
+        onClick={handlePDFExtract}
+        disabled={!pdfFile || extracting}
+      >
+        {extracting ? "Extracting..." : "Extract Details"}
+      </button>
+    </div>
+
+    <p className="pdf-upload-hint">
+      PDF only · Maximum size 5 MB
+    </p>
+
+    {extractionMethod && (
+      <div className="extraction-result">
+        <strong>Extraction method:</strong> {extractionMethod}
+        <p>
+          {manualEntry
+            ? "Automatic extraction was unsuccessful. Please enter the PO details manually."
+            : "Details extracted successfully. Review all fields before saving."}
+        </p>
+      </div>
+    )}
+
+    {pdfWarnings.length > 0 && (
+      <div className="pdf-warning">
+        <strong>Validation warnings</strong>
+        <ul>
+          {pdfWarnings.map((warning, index) => (
+            <li key={index}>{warning}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {pdfValidation && (
+      <div className="pdf-validation">
+        <p>
+          Total validation:{" "}
+          <strong>
+            {pdfValidation.totalMatches ? "Passed" : "Mismatch detected"}
+          </strong>
+        </p>
+
+        <p>
+          Duplicate PO:{" "}
+          <strong>
+            {pdfValidation.duplicate ? "Yes" : "No"}
+          </strong>
+        </p>
+      </div>
+    )}
+  </section>
+)}
 
         {error && (
           <div className="create-po-error">
@@ -250,23 +442,23 @@ const handleCreatePO = async (shouldSubmit) => {
 
           <div className="po-form-grid">
             <div className="po-field">
-              <label>Vendor Name *</label>
-              <input
+                <label>PO Number</label>
+                <input
                 type="text"
-                placeholder="Enter vendor name"
-                value={vendorName}
-                onChange={(e) => setVendorName(e.target.value)}
-              />
+                placeholder="Auto-generated if left blank"
+                value={poNumber}
+                onChange={(e) => setPoNumber(e.target.value)}
+                />
             </div>
 
             <div className="po-field">
-              <label>Vendor Details</label>
-              <input
-                type="text"
-                placeholder="Address or contact details"
-                value={vendorDetails}
-                onChange={(e) => setVendorDetails(e.target.value)}
-              />
+                <label>PO Date *</label>
+                <input
+                    type="date"
+                    value={poDate}
+                    onChange={(e) => setPoDate(e.target.value)}
+                    required
+                />
             </div>
           </div>
         </section>
