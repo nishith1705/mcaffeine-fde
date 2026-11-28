@@ -1,0 +1,423 @@
+
+.approver-dashboard {
+  min-height: 100vh;
+  background: #f7f4f0;
+  color: #30251f;
+}
+
+.approver-navbar {
+  min-height: 78px;
+  padding: 14px 5%;
+  background: white;
+  border-bottom: 1px solid #e9e1d8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.approver-brand,
+.approver-user {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.approver-brand-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #60412f;
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.approver-brand h2 {
+  font-size: 19px;
+  color: #493326;
+}
+
+.approver-brand span,
+.approver-user span {
+  display: block;
+  color: #82766d;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.approver-user {
+  gap: 22px;
+}
+
+.approver-user > div {
+  text-align: right;
+}
+
+.approver-user strong {
+  font-size: 13px;
+  color: #493326;
+}
+
+.approver-user button,
+.approver-refresh {
+  padding: 10px 16px;
+  border: 1px solid #d9cbbd;
+  border-radius: 7px;
+  background: white;
+  color: #60412f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approver-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 42px 28px;
+}
+
+.approver-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.approver-eyebrow {
+  color: #98704d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  margin-bottom: 10px;
+}
+
+.approver-heading h1 {
+  color: #30251f;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.approver-heading p:last-child {
+  color: #786e65;
+  font-size: 14px;
+}
+
+.approver-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.approver-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.approver-stat-card {
+  padding: 23px;
+  background: white;
+  border: 1px solid #e9e1d8;
+  border-radius: 11px;
+}
+
+.approver-stat-card span {
+  color: #766b62;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.approver-stat-card h2 {
+  color: #493326;
+  font-size: 26px;
+  margin-top: 12px;
+}
+
+.pending-orders-section {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e9e1d8;
+  border-radius: 12px;
+}
+
+.pending-orders-heading {
+  margin-bottom: 22px;
+}
+
+.pending-orders-heading h2 {
+  color: #493326;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.pending-orders-heading p {
+  color: #82776e;
+  font-size: 12px;
+}
+
+.pending-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pending-order-card {
+  padding: 22px;
+  border: 1px solid #eee6de;
+  border-radius: 10px;
+  background: #fdfcfb;
+}
+
+.pending-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eee6de;
+}
+
+.pending-label {
+  color: #98704d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.pending-order-top h3 {
+  color: #493326;
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+.pending-status {
+  padding: 7px 11px;
+  background: #fff2d9;
+  color: #95620b;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pending-order-info {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 20px 0;
+}
+
+.pending-order-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pending-order-info span {
+  color: #82776e;
+  font-size: 11px;
+}
+
+.pending-order-info strong {
+  color: #493326;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.po-review-details {
+  padding: 14px 0;
+  border-top: 1px solid #eee6de;
+  border-bottom: 1px solid #eee6de;
+}
+
+.po-review-details summary {
+  color: #765137;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+.review-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.review-table th {
+  background: #f4eee8;
+  color: #766b62;
+  padding: 12px;
+  font-size: 11px;
+}
+
+.review-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee6de;
+  color: #51463e;
+  font-size: 12px;
+}
+
+.vendor-details {
+  color: #766b62;
+  font-size: 12px;
+  margin-top: 14px;
+}
+
+.rejection-input {
+  margin-top: 18px;
+}
+
+.rejection-input label {
+  display: block;
+  color: #51463e;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.rejection-input textarea {
+  width: 100%;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid #d9cec3;
+  border-radius: 8px;
+  color: #30251f;
+  background: white;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.rejection-input textarea:focus {
+  border-color: #805638;
+  box-shadow: 0 0 0 3px rgba(128, 86, 56, 0.1);
+}
+
+.rejection-input textarea::placeholder {
+  color: #a0968e;
+}
+
+.approver-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.reject-po-btn,
+.approve-po-btn {
+  padding: 11px 21px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reject-po-btn {
+  background: #b33b32;
+}
+
+.reject-po-btn:hover {
+  background: #922d27;
+}
+
+.approve-po-btn {
+  background: #347b4b;
+}
+
+.approve-po-btn:hover {
+  background: #27623a;
+}
+
+.reject-po-btn:disabled,
+.approve-po-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.approver-error {
+  padding: 13px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  color: #a12525;
+  background: #fff0ef;
+  border: 1px solid #f4cdca;
+  font-size: 13px;
+}
+
+.approver-empty {
+  padding: 55px 20px;
+  text-align: center;
+  color: #82776e;
+  font-size: 13px;
+}
+
+.approver-empty h3 {
+  color: #493326;
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+
+@media (max-width: 750px) {
+  .approver-content {
+    padding: 28px 16px;
+  }
+
+  .pending-order-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .approver-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 500px) {
+  .approver-navbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .approver-user {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .approver-user > div {
+    text-align: left;
+  }
+
+  .approver-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .pending-orders-section {
+    padding: 16px;
+  }
+
+  .pending-order-card {
+    padding: 15px;
+  }
+
+  .approver-actions {
+    flex-direction: column;
+  }
+
+  .approver-actions button {
+    width: 100%;
+  }
+}
