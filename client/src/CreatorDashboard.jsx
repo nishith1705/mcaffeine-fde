@@ -1,4 +1,4 @@
-
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import { useEffect, useState } from "react";
 import "./CreatorDashboard.css";
 import CreatePO from "./CreatePO";
@@ -18,7 +18,7 @@ function CreatorDashboard({ user, onLogout }) {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/api/pos/my-orders", {
+      const response = await fetch(`${API_URL}/api/pos/my-orders`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

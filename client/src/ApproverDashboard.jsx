@@ -1,4 +1,4 @@
-
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import { useEffect, useState } from "react";
 import "./ApproverDashboard.css";
 
@@ -18,7 +18,7 @@ function ApproverDashboard({ user, onLogout }) {
       setError("");
 
       const response = await fetch(
-        "http://localhost:5000/api/pos/pending",
+        `${API_URL}/api/pos/pending`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -71,7 +71,7 @@ function ApproverDashboard({ user, onLogout }) {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/pos/${poId}/approve`,
+        `${API_URL}/api/pos/${poId}/approve`,
         {
           method: "POST",
           headers: {
@@ -109,7 +109,7 @@ function ApproverDashboard({ user, onLogout }) {
       setError("");
 
       const response = await fetch(
-        `http://localhost:5000/api/pos/${poId}/reject`,
+        `${API_URL}/api/pos/${poId}/reject`,
         {
           method: "POST",
           headers: {

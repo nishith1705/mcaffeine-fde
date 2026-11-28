@@ -1,4 +1,4 @@
-
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import { useState } from "react";
 import "./CreatePO.css";
 
@@ -119,7 +119,7 @@ const handlePDFExtract = async () => {
     formData.append("pdf", pdfFile);
 
     const response = await fetch(
-      "http://localhost:5000/api/pos/extract-pdf",
+      `${API_URL}/api/pos/extract-pdf`,
       {
         method: "POST",
         headers: {
@@ -245,8 +245,8 @@ const handleCreatePO = async (shouldSubmit) => {
 
     // Choose POST for creation and PUT for editing
     const url = existingPO
-      ? `http://localhost:5000/api/pos/${existingPO._id}`
-      : "http://localhost:5000/api/pos";
+      ? `${API_URL}/api/pos/${existingPO._id}`
+      : `${API_URL}/api/pos`;
 
     const response = await fetch(url, {
       method: existingPO ? "PUT" : "POST",
@@ -268,7 +268,7 @@ const handleCreatePO = async (shouldSubmit) => {
       const poId = existingPO ? existingPO._id : data.purchaseOrder._id;
 
       const submitResponse = await fetch(
-        `http://localhost:5000/api/pos/${poId}/submit`,
+        `${API_URL}/api/pos/${poId}/submit`,
         {
           method: "POST",
           headers: {
