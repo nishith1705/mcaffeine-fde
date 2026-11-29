@@ -20,7 +20,7 @@ const router = express.Router();
 const { protect, authorizeRoles } =
     require("../middleware/authMiddleware");
 
-const { createPO, getMyOrders, getPendingOrders, updatePO, submitPO, approvePO, rejectPO } =
+const { createPO, getMyOrders, getPendingOrders, getOriginalPdf, updatePO, submitPO, approvePO, rejectPO } =
     require("../controllers/poController");
 
 // Create a Purchase Order
@@ -45,6 +45,14 @@ router.get(
     protect,
     authorizeRoles("APPROVER"),
     getPendingOrders
+);
+
+// Retrieve original PDF
+router.get(
+    "/:id/pdf",
+    protect,
+    authorizeRoles("CREATOR", "APPROVER"),
+    getOriginalPdf
 );
 
 router.post(

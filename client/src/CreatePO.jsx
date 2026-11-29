@@ -45,6 +45,7 @@ const [pdfWarnings, setPdfWarnings] = useState([]);
 const [pdfValidation, setPdfValidation] = useState(null);
 const [pdfFileName, setPdfFileName] = useState("");
 const [manualEntry, setManualEntry] = useState(false);
+const [originalPdf, setOriginalPdf] = useState(null);
 
   // Add a new line item
   const addLineItem = () => {
@@ -96,6 +97,7 @@ const handlePDFExtract = async () => {
     setError("Please select a PDF file first.");
     return;
   }
+  setOriginalPdf(null);
 
   if (pdfFile.size > 5 * 1024 * 1024) {
     setError("PDF size must not exceed 5 MB.");
@@ -130,6 +132,7 @@ const handlePDFExtract = async () => {
     );
 
     const data = await response.json();
+    setOriginalPdf(data.originalPdf || null);
 
     if (!response.ok) {
       throw new Error(data.message || "PDF extraction failed.");
@@ -241,6 +244,7 @@ const handleCreatePO = async (shouldSubmit) => {
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
       })),
+      originalPdf
     };
 
     // Choose POST for creation and PUT for editing
@@ -352,6 +356,7 @@ const handleCreatePO = async (shouldSubmit) => {
         accept=".pdf,application/pdf"
         onChange={(e) => {
           setPdfFile(e.target.files?.[0] || null);
+          setOriginalPdf(null);
           setPdfWarnings([]);
           setPdfValidation(null);
           setExtractionMethod("");

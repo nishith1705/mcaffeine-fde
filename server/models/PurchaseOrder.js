@@ -98,8 +98,26 @@ const purchaseOrderSchema = new mongoose.Schema(
         },
 
         originalPdf: {
-            fileName: String,
-            fileUrl: String
+            fileName: {
+                type: String,
+                default: ""
+            },
+            publicId: {
+                type: String,
+                default: ""
+            },
+            resourceType: {
+                type: String,
+                default: "raw"
+            },
+            format: {
+                type: String,
+                default: "pdf"
+            },
+            deliveryType: {
+                type: String,
+                default: "authenticated"
+            }
         },
 
         status: {

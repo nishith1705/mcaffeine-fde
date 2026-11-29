@@ -38,6 +38,33 @@ function CreatorDashboard({ user, onLogout }) {
     }
   };
 
+  // View original purchase order PDF
+const handleViewPDF = async (poId) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+      `${API_URL}/api/pos/${poId}/pdf`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not retrieve PDF");
+    }
+
+    window.open(data.url, "_blank", "noopener,noreferrer");
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -215,6 +242,15 @@ function CreatorDashboard({ user, onLogout }) {
                         </span>
                       </td>
                       <td>
+  {po.originalPdf?.publicId && (
+    <button
+      className="edit-po-btn"
+      onClick={() => handleViewPDF(po._id)}
+    >
+      View PDF
+    </button>
+  )}
+
   {["DRAFT", "REJECTED"].includes(po.status) ? (
     <button
       className="edit-po-btn"
@@ -225,9 +261,12 @@ function CreatorDashboard({ user, onLogout }) {
     >
       Edit
     </button>
-  ) : (
-    <span className="not-editable">—</span>
-  )}
+  ) : null}
+
+  {!po.originalPdf?.publicId &&
+    !["DRAFT", "REJECTED"].includes(po.status) && (
+      <span className="not-editable">—</span>
+    )}
 </td>
                     </tr>
                   ))}

@@ -1,4 +1,4 @@
-
+const cloudinary = require("../config/cloudinary");
 const PurchaseOrder = require("../models/PurchaseOrder");
 
 // Create a new Purchase Order
@@ -8,7 +8,8 @@ const createPO = async (req, res) => {
             poNumber: suppliedPONumber,
             poDate,
             vendor,
-            lineItems
+            lineItems,
+            originalPdf
         } = req.body;
 
         // Basic validation
@@ -80,6 +81,15 @@ const createPO = async (req, res) => {
             totalAmount,
             status: "DRAFT",
 
+            originalPdf: originalPdf?.publicId
+                ? {
+                    fileName: originalPdf.fileName || "",
+                    publicId: originalPdf.publicId,
+                    resourceType: "raw",
+                    format: "pdf",
+                    deliveryType: "authenticated"
+                }
+                : undefined,
             // User ID obtained from verified JWT
             createdBy: req.user.userId,
 
@@ -149,6 +159,70 @@ const getPendingOrders = async (req, res) => {
     }
 };
 
+// Retrieve original PDF with permission checks
+const getOriginalPdf = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const purchaseOrder = await PurchaseOrder.findById(id);
+
+        if (!purchaseOrder) {
+            return res.status(404).json({
+                message: "Purchase order not found"
+            });
+        }
+
+        const userId = req.user.userId;
+        const roles = req.user.roles || [];
+
+        const isCreator = roles.includes("CREATOR");
+        const isApprover = roles.includes("APPROVER");
+
+        // Creator can access only their own purchase orders.
+        if (isCreator && purchaseOrder.createdBy.toString() === userId) {
+            // Authorized
+        }
+        // Approver can access orders awaiting approval.
+        else if (isApprover && purchaseOrder.status === "SUBMITTED") {
+            // Authorized
+        }
+        else {
+            return res.status(403).json({
+                message: "You are not authorized to access this PDF"
+            });
+        }
+
+        if (!purchaseOrder.originalPdf?.publicId) {
+            return res.status(404).json({
+                message: "No original PDF is attached to this purchase order"
+            });
+        }
+
+        const downloadUrl = cloudinary.utils.private_download_url(
+            purchaseOrder.originalPdf.publicId,
+            "pdf",
+            {
+                resource_type: "raw",
+                type: "authenticated",
+                expires_at: Math.floor(Date.now() / 1000) + 300,
+                attachment: false
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            url: downloadUrl,
+            expiresIn: 300
+        });
+
+    } catch (error) {
+        console.error("Get original PDF error:", error.message);
+
+        return res.status(500).json({
+            message: "Could not retrieve the original PDF"
+        });
+    }
+};
 
 const updatePO = async (req, res) => {
     try {
@@ -425,6 +499,7 @@ module.exports = {
     createPO,
     getMyOrders,
     getPendingOrders,
+    getOriginalPdf,
     updatePO,
     submitPO,
     approvePO,

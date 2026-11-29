@@ -40,6 +40,31 @@ function ApproverDashboard({ user, onLogout }) {
     }
   };
 
+  // View original purchase order PDF
+const handleViewPDF = async (poId) => {
+  try {
+    const response = await fetch(
+      `${API_URL}/api/pos/${poId}/pdf`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not retrieve PDF");
+    }
+
+    window.open(data.url, "_blank", "noopener,noreferrer");
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
   useEffect(() => {
     fetchPendingOrders();
   }, []);
@@ -251,6 +276,15 @@ function ApproverDashboard({ user, onLogout }) {
                       <strong>{formatCurrency(po.totalAmount)}</strong>
                     </div>
                   </div>
+                  
+                  {po.originalPdf?.publicId && (
+  <button
+    className="view-original-pdf-btn"
+    onClick={() => handleViewPDF(po._id)}
+  >
+    View Original PDF
+  </button>
+)}
 
                   <details className="po-review-details">
                     <summary>View line items and details</summary>

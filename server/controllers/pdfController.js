@@ -1,6 +1,38 @@
-
+const cloudinary = require("../config/cloudinary");
+const { Readable } = require("stream");
 const pdfParse = require("pdf-parse");
 const PurchaseOrder = require("../models/PurchaseOrder");
+
+const uploadPDFToCloudinary = (file) => {
+    return new Promise((resolve, reject) => {
+        const safeFileName = file.originalname
+            .replace(/[^a-zA-Z0-9.-]/g, "_")
+            .replace(/\.pdf$/i, "");
+
+        const publicId = `purchase-orders/${Date.now()}-${safeFileName}.pdf`;
+
+        const uploadStream = cloudinary.uploader.upload_stream(
+            {
+                resource_type: "raw",
+                type: "authenticated",
+                public_id: publicId
+            },
+            (error, result) => {
+                if (error) return reject(error);
+
+                resolve({
+                    fileName: file.originalname,
+                    publicId: result.public_id,
+                    resourceType: result.resource_type,
+                    format: "pdf",
+                    deliveryType: result.type
+                });
+            }
+        );
+
+        Readable.from(file.buffer).pipe(uploadStream);
+    });
+};
 
 // Convert Indian/US formatted currency strings into numbers.
 // Examples: "₹2,54,200.00", "INR 60,000.00", "120.00"
@@ -48,10 +80,12 @@ const extractPDF = async (req, res) => {
             });
         }
 
+        const originalPdf = await uploadPDFToCloudinary(req.file);
+
         const parsedPDF = await pdfParse(req.file.buffer);
-        console.log("========== EXTRACTED PDF TEXT ==========");
-console.log(parsedPDF.text);
-console.log("========== END PDF TEXT ==========");
+//         console.log("========== EXTRACTED PDF TEXT ==========");
+// console.log(parsedPDF.text);
+// console.log("========== END PDF TEXT ==========");
 
         const text = parsedPDF.text || "";
 
@@ -61,6 +95,8 @@ console.log("========== END PDF TEXT ==========");
                 success: true,
                 readable: false,
                 extractionMethod: "MANUAL",
+                fileName: req.file.originalname,
+                originalPdf,
                 message: "Could not read text from this PDF. Please enter the PO details manually.",
                 extractedData: null,
                 warnings: ["PDF text is missing or unreadable"]
@@ -96,26 +132,26 @@ const vendorName = vendorMatch ? vendorMatch[1].trim() : "";
 const printedTotal = totalMatch ? parseAmount(totalMatch[1]) : null;
 
 // Detect PDFs that contain text but no usable PO information.
-const hasUsableData =
-    Boolean(poNumber) ||
-    Boolean(poDate) ||
-    Boolean(vendorName) ||
-    lineItems.length > 0 ||
-    printedTotal !== null;
+// const hasUsableData =
+//     Boolean(poNumber) ||
+//     Boolean(poDate) ||
+//     Boolean(vendorName) ||
+//     lineItems.length > 0 ||
+//     printedTotal !== null;
 
-if (!hasUsableData) {
-    return res.status(200).json({
-        success: true,
-        readable: false,
-        extractionMethod: "MANUAL",
-        fileName: req.file.originalname,
-        message: "PDF text is unreadable. Please enter the PO details manually.",
-        extractedData: null,
-        warnings: [
-            "Could not extract usable purchase order information"
-        ]
-    });
-}
+// if (!hasUsableData) {
+//     return res.status(200).json({
+//         success: true,
+//         readable: false,
+//         extractionMethod: "MANUAL",
+//         fileName: req.file.originalname,
+//         message: "PDF text is unreadable. Please enter the PO details manually.",
+//         extractedData: null,
+//         warnings: [
+//             "Could not extract usable purchase order information"
+//         ]
+//     });
+// }
 
 // Extract line items from individual PDF text lines.
 const lineItems = [];
@@ -169,6 +205,28 @@ let description = descriptionAndQuantity;
     }
 }
 
+const hasUsableData =
+    Boolean(poNumber) ||
+    Boolean(poDate) ||
+    Boolean(vendorName) ||
+    lineItems.length > 0 ||
+    printedTotal !== null;
+
+if (!hasUsableData) {
+    return res.status(200).json({
+        success: true,
+        readable: false,
+        extractionMethod: "MANUAL",
+        fileName: req.file.originalname,
+        originalPdf,
+        message: "PDF text is unreadable. Please enter the PO details manually.",
+        extractedData: null,
+        warnings: [
+            "Could not extract usable purchase order information"
+        ]
+    });
+}
+
 
         const calculatedTotal = Math.round(
             lineItems.reduce((sum, item) => sum + item.lineTotal, 0) * 100
@@ -210,7 +268,7 @@ let description = descriptionAndQuantity;
             success: true,
             readable: true,
             extractionMethod: "TEXT",
-            fileName: req.file.originalname,
+            fileName: req.file.originalname, originalPdf,
             extractedData: {
                 poNumber,
                 poDate,

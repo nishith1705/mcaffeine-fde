@@ -421,3 +421,17 @@
     width: 100%;
   }
 }
+.view-original-pdf-btn {
+  margin: 12px 0;
+  padding: 9px 16px;
+  border: 1px solid #6b422f;
+  border-radius: 6px;
+  background: white;
+  color: #6b422f;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-original-pdf-btn:hover {
+  background: #f7f1ed;
+}
