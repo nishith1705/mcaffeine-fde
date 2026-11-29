@@ -246,3 +246,98 @@ body {
     font-size: 27px;
   }
 }
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 75px;
+}
+
+.password-input-wrapper button.password-toggle {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+
+  padding: 5px 8px !important;
+  margin: 0 !important;
+
+  background: transparent !important;
+  color: #76513e !important;
+  border: none !important;
+  border-radius: 4px !important;
+
+  font-size: 13px !important;
+  font-weight: 600 !important;
+
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.password-input-wrapper button.password-toggle:hover {
+  background: transparent !important;
+  color: #4e3022 !important;
+}
+/* .password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 65px;
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 65px;
+  box-sizing: border-box;
+}
+
+.password-input-wrapper .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+
+  width: auto;
+  height: auto;
+  padding: 5px 8px;
+  margin: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  color: #76513e;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  z-index: 2;
+}
+
+.password-input-wrapper .password-toggle:hover {
+  background: transparent;
+  color: #4e3022;
+}
+
+.password-toggle:hover {
+  color: #222;
+} */
