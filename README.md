@@ -181,19 +181,11 @@ The following limitations should be considered when evaluating this submission:
 - Approval and rejection should be restricted to approvers, and the backend must reject a decision by the PO's creator.
 - Secrets are supplied through environment variables and must not be committed to Git.
 
-**Before final submission:** test the deployed service with all four accounts and verify that creator ownership and self-approval restrictions work through the API, not just through the UI.
 
 ## 10. AI assistance disclosure
 
 AI assistance was used during development for planning, debugging, implementation guidance, deployment troubleshooting, and documentation. The developer reviewed and tested changes while integrating them into the project.
 
-The unedited AI conversation export should be placed in `ai-session/` if available. Share link: [PASTE CHATGPT SHARE LINK, IF AVAILABLE]
+The unedited AI conversation export should be placed in `ai-session/` if available.
 
 ---
-
-**Final verification before resubmission**
-- Replace candidate details and all URL placeholders.
-- Confirm the repository is public and contains no `.env` or credentials.
-- Confirm the frontend and backend URLs are reachable.
-- Confirm the README credentials match the deployed database.
-- Add the unedited AI transcript under `ai-session/` if available.
